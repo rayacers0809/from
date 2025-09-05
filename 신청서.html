@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>🐾 DOGE 금융 신청 — 쁘띠 에디션</title>
+<style>
+  :root{
+    --bg1:#fff4fb; --bg2:#f3fdff; --card:#ffffffee; --ink:#3a3a44; --muted:#7a7a8a;
+    --line:#ece8f5; --pink:#ff8ccf; --mint:#79f2c0; --blue:#8bd3ff; --vio:#b9a6ff;
+    --warn:#ffcf66; --danger:#ff6b8a; --ok:#64d2a6; --shadow:0 10px 30px rgba(120,90,200,.15);
+    --r:18px; --gap:14px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; color:var(--ink); font-family: ui-sans-serif, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", Segoe UI, Roboto, Arial, sans-serif;
+    background: radial-gradient(1200px 500px at 20% -10%, #ffe6f7, transparent 55%),
+                radial-gradient(1200px 600px at 100% 0%, #e7faff, transparent 60%),
+                linear-gradient(180deg, var(--bg1), var(--bg2));
+  }
+  header{position:sticky;top:0;z-index:10; backdrop-filter:blur(8px) saturate(1.2); background:#ffffffbb; border-bottom:1px solid var(--line)}
+  .wrap{max-width:980px;margin:0 auto;padding:16px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:40px;height:40px;border-radius:12px;background:conic-gradient(from 180deg,#ffd1ec,#d1f7ff,#e7e0ff,#ffd1ec);box-shadow:var(--shadow);position:relative}
+  .logo:after{content:"DOGE";position:absolute;bottom:3px;left:0;right:0;font-weight:800;font-size:10px;text-align:center;color:#444}
+  h1{margin:0;font-size:20px}
+  .sub{color:#906; background:linear-gradient(90deg,#ffb1e4,#b2f5ea,#c9c2ff); -webkit-background-clip:text; background-clip:text; color:transparent; font-weight:700; font-size:13px}
+
+  .chips{display:flex;gap:8px;margin:12px 0 0}
+  .chip{padding:10px 14px;border:1px solid var(--line);border-radius:999px;background:#fff;cursor:pointer;user-select:none;box-shadow:0 4px 18px rgba(0,0,0,.04)}
+  .chip.active{border-color:#ffd1ec;background:linear-gradient(180deg,#fff,#fff6fb);box-shadow:0 6px 20px rgba(255,140,207,.18)}
+  .chip span{margin-left:6px;color:#a86}
+
+  main{padding:18px 0 40px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:18px;margin-top:14px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}
+  @media (max-width:880px){.grid{grid-template-columns:1fr}}
+  .field{display:flex;flex-direction:column;gap:8px}
+  label{font-weight:700;font-size:14px}
+  .hint{font-size:12px;color:var(--muted)}
+  input[type="text"],input[type="number"],textarea,select{
+    width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:#fff;outline:none;
+    box-shadow: inset 0 1px 0 #fff, 0 1px 0 #fff;
+  }
+  textarea{min-height:110px;resize:vertical}
+  input:focus,textarea:focus,select:focus{border-color:#ffd1ec;box-shadow:0 0 0 3px #ffd1ec55}
+
+  .row{display:flex;gap:var(--gap);flex-wrap:wrap}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+  button{
+    position:relative; padding:11px 14px;border-radius:14px;border:0;color:#fff;cursor:pointer;transition:transform .05s ease;
+  }
+  button:active{transform:translateY(1px)}
+  .b-pink{background:linear-gradient(180deg,#ffa6dc,#ff7fc8)}
+  .b-mint{background:linear-gradient(180deg,#8ff2cc,#68e4b4)}
+  .b-blue{background:linear-gradient(180deg,#9ad9ff,#6ec7ff)}
+  .b-vio{background:linear-gradient(180deg,#c8b9ff,#a896ff)}
+  .pill{border-radius:999px}
+  .badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:4px 8px;border-radius:999px;background:#fff;border:1px solid var(--line);color:#8a5}
+  .ok{border-left:4px solid var(--ok);background:#f1fff8}
+  .preview{background:#fff;border:1px dashed #f0e5ff;border-radius:14px;padding:12px;white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;max-height:360px;overflow:auto}
+  .invalid input,.invalid textarea,.invalid select{border-color:#ff9bb7;background:#fff7fa}
+  small.err{display:none;color:#e24c6a}
+  .invalid small.err{display:block}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"></div>
+      <div>
+        <h1>🐾 DOGE 금융 신청</h1>
+        <div class="sub">캐피탈 / 대부업 신청 · 파스텔 쁘띠 UI · 웹훅 전송</div>
+      </div>
+    </div>
+
+    <!-- 신청 유형 -->
+    <div class="chips" role="tablist" aria-label="신청 유형">
+      <div class="chip active" data-type="capital" role="tab" aria-selected="true">🏦 캐피탈<span>(월≤10%)</span></div>
+      <div class="chip" data-type="lending-org" role="tab" aria-selected="false">💳 대부업<span>조직</span></div>
+      <div class="chip" data-type="lending-solo" role="tab" aria-selected="false">💳 대부업<span>개인</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="card">
+    <div id="rules" class="badge">기준 로딩 중…</div>
+    <div class="grid" style="margin-top:10px">
+      <div class="field">
+        <label for="org">조직명 / 사업자명 <span class="hint">(필수)</span></label>
+        <input id="org" type="text" placeholder="예) 도지캐피탈 / 김도지" />
+        <small class="err">이 항목은 필수입니다.</small>
+      </div>
+
+      <div class="row">
+        <div class="field" style="flex:1">
+          <label for="leader">대표자 닉네임 <span class="hint">(필수)</span></label>
+          <input id="leader" type="text" placeholder="닉네임" />
+          <small class="err">대표자 닉네임을 입력하세요.</small>
+        </div>
+        <div class="field" style="width:180px">
+          <label for="leaderId">대표자 고유번호</label>
+          <input id="leaderId" type="text" placeholder="-11 형식 권장" />
+        </div>
+      </div>
+
+      <div class="field" id="members-wrap">
+        <label for="members">구성원 명단 <span class="hint">(조직 선택 시 · 닉네임 / 고유번호 · 줄바꿈 구분)</span></label>
+        <textarea id="members" placeholder="예) 김도지 / -11&#10;냥고수 / -25"></textarea>
+        <div class="hint">자동 인원수 추정: <b id="member-count">0</b>명</div>
+      </div>
+
+      <div class="field" id="size-wrap">
+        <label for="size">조직 규모(총 인원) <span class="hint">(캐피탈 ≥ 3명)</span></label>
+        <input id="size" type="number" min="1" step="1" placeholder="예) 5" />
+        <small class="err">인원 수 기준을 충족해야 합니다.</small>
+      </div>
+
+      <div class="field">
+        <label for="capital">보유 자본금 <span class="hint">(캐피탈 ≥ 8,000억 / 대부업 ≥ 5,000억 · ‘조/억’ 또는 숫자)</span></label>
+        <input id="capital" type="text" inputmode="numeric" placeholder="예) 1조 2000억 또는 1200000000000" />
+        <div class="hint">파싱 결과: <b id="capital-human">-</b></div>
+        <small class="err">자본금이 기준에 미달합니다.</small>
+      </div>
+
+      <div class="row">
+        <div class="field" style="flex:1">
+          <label for="rate">이자율 <span class="hint">(캐피탈: 월≤10 / 대부업: 주≤20)</span></label>
+          <input id="rate" type="number" min="0" max="100" step="0.1" placeholder="예) 7.5" />
+        </div>
+        <div class="field" style="flex:1" id="limit-wrap">
+          <label for="limit">대출 한도(자본금 대비 %)</label>
+          <input id="limit" type="number" min="0" max="100" step="1" placeholder="예) 50" />
+        </div>
+        <div class="field" style="flex:1;display:none" id="period-wrap">
+          <label for="period">대출 기간(일) <span class="hint">(최대 14일)</span></label>
+          <input id="period" type="number" min="1" max="14" step="1" placeholder="예) 10" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="plan">사업 운영 계획 <span class="hint">(필수)</span></label>
+        <textarea id="plan" placeholder="운영 대상/심사 기준/담보/회수 프로세스 등"></textarea>
+        <small class="err">운영 계획을 입력하세요.</small>
+      </div>
+
+      <div class="field">
+        <label for="contact">연락 수단(디스코드) <span class="hint">(필수)</span></label>
+        <input id="contact" type="text" placeholder="@닉네임 또는 name#1234" />
+        <small class="err">연락 수단을 입력하세요.</small>
+      </div>
+
+      <div class="field row" style="align-items:center">
+        <input id="consent" type="checkbox" />
+        <label for="consent">허위 제출 시 제재에 동의합니다. (필수)</label>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="b-pink pill" id="btn-preview">💖 미리보기</button>
+      <button class="b-mint pill" id="btn-copy">📋 복사</button>
+      <button class="b-vio pill"  id="btn-json">🧁 JSON 저장</button>
+      <button class="b-blue pill" id="btn-send">✨ 전송하기</button>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <b>미리보기</b>
+      <div id="preview" class="preview">미리보기를 누르면 내용이 생성됩니다.</div>
+    </div>
+
+    <div id="send-status" class="card ok" style="display:none;margin-top:12px">
+      ✅ 전송 완료! 채널을 확인해주세요.
+    </div>
+  </div>
+</main>
+
+<script>
+/* ===== 0) 하드코딩 웹훅 — 여기에 실제 URL 넣기 (유출 주의!) ===== */
+const DISCORD_WEBHOOK = "https://discordapp.com/api/webhooks/1413518260196085870/WbUd3tzSTJJ3y_gAESFhqMyuNhNQlLQBwnOxoo0qtz7df13EeUFHBcWWnCeNwEnduOdl";
+
+/* ===== 1) 모드 토글 ===== */
+let mode = 'capital'; // 'capital' | 'lending-org' | 'lending-solo'
+const chips = document.querySelectorAll('.chip');
+chips.forEach(c=>c.addEventListener('click', ()=>{
+  chips.forEach(x=>{x.classList.remove('active'); x.setAttribute('aria-selected','false');});
+  c.classList.add('active'); c.setAttribute('aria-selected','true');
+  mode = c.dataset.type;
+  applyMode();
+}));
+function applyMode(){
+  const rules = document.getElementById('rules');
+  const membersWrap = document.getElementById('members-wrap');
+  const sizeWrap = document.getElementById('size-wrap');
+  const limitWrap = document.getElementById('limit-wrap');
+  const periodWrap = document.getElementById('period-wrap');
+  if(mode==='capital'){
+    rules.innerHTML = '🏦 기준: <b>자본금 ≥ 8,000억</b> · <b>인원 ≥ 3명</b> · 월이자 ≤ 10% · 한도 ≤ 자본금 50%';
+    membersWrap.style.display = '';
+    sizeWrap.style.display = '';
+    limitWrap.style.display = '';
+    periodWrap.style.display = 'none';
+  } else {
+    rules.innerHTML = `💳 기준: <b>자본금 ≥ 5,000억</b> · 주이자 ≤ 20% · 기간 ≤ 14일 · ${mode==='lending-org'?'조직/명단 필수':'개인 사업자'}`;
+    membersWrap.style.display = (mode==='lending-org') ? '' : 'none';
+    sizeWrap.style.display = 'none';
+    limitWrap.style.display = 'none';
+    periodWrap.style.display = '';
+  }
+}
+applyMode();
+
+/* ===== 2) 유틸: 금액 파싱/표기 ===== */
+function parseKrw(input){
+  if(!input) return 0n;
+  let s=String(input).trim().replace(/[,\s]/g,'');
+  let total=0n;
+  const j=s.match(/(\d+)(?=조)/); const e=s.match(/(\d+)(?=억)/); const only=/^\d+$/.test(s);
+  if(j) total+=BigInt(j[1])*1000000000000n;
+  if(e) total+=BigInt(e[1])*100000000n;
+  if(!j && !e && only) total=BigInt(s);
+  const rest=s.replace(/(\d+조)?(\d+억)?/,''); if(rest && /^\d+$/.test(rest)) total+=BigInt(rest);
+  return total;
+}
+function fmt(n){const b=BigInt(n); if(b===0n) return '-';
+  const jo=b/1000000000000n, e=(b%1000000000000n)/100000000n, r=b%100000000n;
+  let t=[]; if(jo>0n)t.push(`${jo}조`); if(e>0n)t.push(`${e}억`); if(r>0n)t.push(new Intl.NumberFormat('ko-KR').format(Number(r))+'원');
+  const all=new Intl.NumberFormat('ko-KR').format(Number(b))+'원';
+  return t.join(' ') + (t.length?`  (${all})`:all);
+}
+
+/* ===== 3) 동적 라벨 ===== */
+const membersEl = document.getElementById('members');
+const memberCount = document.getElementById('member-count');
+membersEl.addEventListener('input', ()=>{
+  const n=membersEl.value.split(/\r?\n/).map(v=>v.trim()).filter(Boolean).length;
+  memberCount.textContent=String(n);
+});
+const capitalEl=document.getElementById('capital');
+const capitalHuman=document.getElementById('capital-human');
+capitalEl.addEventListener('input', ()=> capitalHuman.textContent = fmt(parseKrw(capitalEl.value)));
+
+/* ===== 4) 검증 ===== */
+function toggleInvalid(el, bad){
+  const field = el.closest('.field'); if(!field) return;
+  field.classList.toggle('invalid', !!bad);
+}
+function need(val, el){ const bad = !val; toggleInvalid(el,bad); return !bad; }
+function validate(){
+  const org = document.getElementById('org');
+  const leader = document.getElementById('leader');
+  const size = document.getElementById('size');
+  const rate = document.getElementById('rate');
+  const limit = document.getElementById('limit');
+  const period = document.getElementById('period');
+  const plan = document.getElementById('plan');
+  const contact = document.getElementById('contact');
+  const consent = document.getElementById('consent');
+
+  let ok=true;
+  ok &= need(org.value.trim(), org);
+  ok &= need(leader.value.trim(), leader);
+  ok &= need(plan.value.trim(), plan);
+  ok &= need(contact.value.trim(), contact);
+  if(!consent.checked){ alert('동의 체크가 필요합니다.'); ok=false; }
+
+  const cap = parseKrw(capitalEl.value);
+  if(mode==='capital'){
+    const min = 800000000000n;
+    const sizeOk = Number(size.value||0) >= 3;
+    toggleInvalid(size, !sizeOk); ok &= sizeOk;
+    const capOk = cap >= min; toggleInvalid(capitalEl,!capOk); ok &= capOk;
+    if(rate.value){ const rb = Number(rate.value)>10; toggleInvalid(rate, rb); ok &= !rb; }
+    if(limit.value){ const lb = Number(limit.value)>100 || Number(limit.value)<0; toggleInvalid(limit, lb); ok &= !lb; }
+  }else{
+    const min = 500000000000n;
+    const capOk = cap >= min; toggleInvalid(capitalEl,!capOk); ok &= capOk;
+    if(rate.value){ const rb = Number(rate.value)>20; toggleInvalid(rate, rb); ok &= !rb; }
+    if(period.value){ const pb = Number(period.value)>14 || Number(period.value)<1; toggleInvalid(period, pb); ok &= !pb; }
+    if(mode==='lending-org'){
+      const hasMembers = membersEl.value.trim().length>0;
+      toggleInvalid(membersEl, !hasMembers); ok &= hasMembers;
+    }
+  }
+  if(!ok) alert('필수 항목 또는 기준을 확인해주세요.');
+  return !!ok;
+}
+
+/* ===== 5) 수집/미리보기/복사/JSON ===== */
+function collect(){
+  const data = {
+    mode,
+    org: document.getElementById('org').value.trim(),
+    leader: document.getElementById('leader').value.trim(),
+    leaderId: document.getElementById('leaderId').value.trim(),
+    members: membersEl.value.trim(),
+    size: Number(document.getElementById('size').value||0),
+    capital_raw: capitalEl.value.trim(),
+    capital_parsed: String(parseKrw(capitalEl.value)),
+    rate: document.getElementById('rate').value?Number(document.getElementById('rate').value):null,
+    limit: document.getElementById('limit').value?Number(document.getElementById('limit').value):null,
+    period: document.getElementById('period').value?Number(document.getElementById('period').value):null,
+    plan: document.getElementById('plan').value.trim(),
+    contact: document.getElementById('contact').value.trim()
+  };
+  return data;
+}
+function buildPreview(){
+  const d=collect();
+  const isCap = d.mode==='capital';
+  const title = isCap ? '🏦 캐피탈 신청서' : (d.mode==='lending-org' ? '💳 대부업 신청서(조직)' : '💳 대부업 신청서(개인)');
+  const lines = [
+    `**${title}**`,
+    "```",
+    `명칭: ${d.org}`,
+    `대표자: ${d.leader}${d.leaderId?` / ${d.leaderId}`:''}`,
+    ...(isCap ? [`구성원 수: ${d.size}`] : [`구성원 수: ${d.mode==='lending-org' ? d.members.split(/\n/).filter(Boolean).length : 1}`]),
+    `자본금: ${fmt(d.capital_parsed)}`,
+    isCap ? `이자율(월): ${d.rate!=null? d.rate+'%':'(미정)'}`
+          : `이자율(주): ${d.rate!=null? d.rate+'%':'(미정)'}`,
+    isCap ? `대출 한도(%): ${d.limit!=null? d.limit+'%':'(미정)'}`
+          : `대출 기간: ${d.period!=null? d.period+'일':'(미정)'}`,
+    `연락 수단: ${d.contact}`,
+    `— 구성원 명단 —`,
+    (d.mode==='lending-solo') ? '(개인 사업자)' : (d.members || '(미제출)'),
+    `— 사업 운영 계획 —`,
+    d.plan || '(미입력)',
+    "```"
+  ];
+  return lines.join('\n');
+}
+document.getElementById('btn-preview').addEventListener('click', ()=>{
+  if(!validate()) return;
+  document.getElementById('preview').textContent = buildPreview();
+});
+document.getElementById('btn-copy').addEventListener('click', async ()=>{
+  const box=document.getElementById('preview');
+  if(!box.textContent || /미리보기를/.test(box.textContent)) document.getElementById('btn-preview').click();
+  try{
+    if(navigator.clipboard && (isSecureContext || location.hostname==='localhost')) await navigator.clipboard.writeText(box.textContent);
+    else { const ta=document.createElement('textarea'); ta.value=box.textContent; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+    alert('복사 완료! 채널에 붙여넣어도 됩니다.');
+  }catch(e){ alert('복사 실패: '+(e?.message||'')); }
+});
+document.getElementById('btn-json').addEventListener('click', ()=>{
+  if(!validate()) return;
+  const blob=new Blob([JSON.stringify(collect(),null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  const ts=new Date().toISOString().replace(/[:.]/g,'-');
+  a.download=`${mode}-application-${ts}.json`; a.click(); URL.revokeObjectURL(a.href);
+});
+
+/* ===== 6) 웹훅 전송 ===== */
+document.getElementById('btn-send').addEventListener('click', async ()=>{
+  if(!validate()) return;
+
+  if(!DISCORD_WEBHOOK || !/^https?:\/\/(discord|discordapp)\.com\/api\/webhooks\//.test(DISCORD_WEBHOOK)){
+    alert('웹훅이 설정되지 않았습니다. 스크립트 상단 DISCORD_WEBHOOK 값을 채워주세요.');
+    return;
+  }
+
+  const d=collect(); const now=new Date().toISOString();
+  const isCap = d.mode==='capital';
+  const color = isCap ? 0xFF9BD2 : 0x79F2C0;
+  const title = isCap ? "🏦 캐피탈 신청서" : (d.mode==='lending-org' ? "💳 대부업 신청서(조직)" : "💳 대부업 신청서(개인)");
+
+  const fields = [
+    {name:"명칭", value:d.org||"미입력", inline:true},
+    {name:"대표자", value:`${d.leader||"미입력"}${d.leaderId?` / ${d.leaderId}`:''}`, inline:true},
+    {name:"자본금", value:fmt(d.capital_parsed), inline:true},
+    isCap ? {name:"이자율(월)", value:d.rate!=null?`${d.rate}%`:"미정", inline:true}
+          : {name:"이자율(주)", value:d.rate!=null?`${d.rate}%`:"미정", inline:true},
+    isCap ? {name:"대출 한도(%)", value:d.limit!=null?`${d.limit}%`:"미정", inline:true}
+          : {name:"대출 기간", value:d.period!=null?`${d.period}일`:"미정", inline:true},
+    {name:"연락 수단", value:d.contact||"미입력", inline:false},
+    {name:"구성원 명단", value:(d.mode==='lending-solo') ? '(개인 사업자)' : (d.members||"미제출"), inline:false},
+    {name:"사업 운영 계획", value:d.plan||"미입력", inline:false}
+  ];
+
+  try{
+    const res = await fetch(DISCORD_WEBHOOK, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        username:"Doge Finance Petit",
+        content:"✨ 새 신청 도착!",
+        embeds:[{ title, color, timestamp: now, fields, footer:{ text:`MODE: ${d.mode}` } }]
+      })
+    });
+    if(res.status===204 || res.ok){
+      document.getElementById('send-status').style.display='block';
+      alert('전송 완료! 채널을 확인하세요.');
+    }else if(res.status===429){
+      const j=await res.json().catch(()=>({}));
+      alert('레이트 리밋(429): 잠시 후 다시 시도하세요. '+(j?.message||''));
+    }else{
+      const t=await res.text().catch(()=>res.statusText);
+      alert('전송 실패: HTTP '+res.status+'\\n'+t);
+    }
+  }catch(e){
+    alert('전송 오류: '+(e?.message||e));
+  }
+});
+</script>
+</body>
+</html>
